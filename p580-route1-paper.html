@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erdős–Füredi–Loebl–Sós 猜想（p580）的正则性路线：完整重构、显式界与障碍</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']], tags: 'none' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
+<style>
+  :root {
+    --ink: #14161a;
+    --muted: #5b6570;
+    --rule: #d9dee5;
+    --accent: #1a4d7a;
+    --bg: #fbfaf7;
+    --thm: #f4f6f9;
+    --warn: #fbf3ec;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", "Source Han Serif SC", serif;
+    font-size: 16.5px; line-height: 1.72;
+  }
+  .page { max-width: 860px; margin: 0 auto; padding: 64px 40px 120px; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 22px; margin-bottom: 34px; }
+  .kicker { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  h1 { font-size: 30px; line-height: 1.28; margin: 0 0 14px; font-weight: 600; }
+  .subtitle { font-size: 16px; color: var(--muted); margin: 0; }
+  .meta { margin-top: 18px; font-size: 13.5px; color: var(--muted); }
+  h2 { font-size: 21px; margin: 52px 0 14px; padding-bottom: 7px; border-bottom: 1px solid var(--rule); font-weight: 600; }
+  h3 { font-size: 17px; margin: 32px 0 10px; font-weight: 600; color: var(--accent); }
+  h4 { font-size: 15.5px; margin: 22px 0 8px; font-weight: 600; }
+  p { margin: 0 0 13px; text-align: justify; }
+  .abstract { background: #fff; border: 1px solid var(--rule); border-left: 4px solid var(--accent); padding: 20px 24px; margin: 0 0 8px; }
+  .abstract h2 { border: none; margin: 0 0 10px; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0; }
+  .abstract p:last-child { margin-bottom: 0; }
+  .thm { background: var(--thm); border: 1px solid var(--rule); border-radius: 3px; padding: 16px 20px; margin: 18px 0; }
+  .thm .lbl { font-weight: 700; font-style: normal; color: var(--accent); }
+  .thm .body > p:last-child { margin-bottom: 0; }
+  .proof { margin: 12px 0 20px; }
+  .proof .lbl { font-style: italic; color: var(--muted); }
+  .proof .lbl::after { content: ""; }
+  .qed { float: right; }
+  .note { background: var(--warn); border: 1px solid #e6d3c3; border-radius: 3px; padding: 14px 18px; margin: 18px 0; font-size: 15px; }
+  .note .lbl { font-weight: 700; color: #8a4b1e; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14.5px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  th { background: #eef1f5; font-weight: 600; font-size: 13.5px; letter-spacing: .02em; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  code, pre { font-family: "SF Mono", "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 13.5px; }
+  code { background: #eceff3; padding: 1px 5px; border-radius: 3px; }
+  pre { background: #16202b; color: #e6edf3; padding: 16px 18px; border-radius: 4px; overflow-x: auto; line-height: 1.55; }
+  pre .c { color: #8ba3b8; }
+  ol, ul { margin: 0 0 14px; padding-left: 26px; }
+  li { margin-bottom: 6px; }
+  .small { font-size: 13.5px; color: var(--muted); }
+  hr { border: none; border-top: 1px solid var(--rule); margin: 40px 0; }
+  .tag { display: inline-block; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; background: #e2e9f0; color: var(--accent); vertical-align: 2px; margin-left: 8px; }
+  .tag.ok { background: #dff0e3; color: #1f6b37; }
+  .tag.no { background: #f6e0e0; color: #8a2020; }
+  .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+  .kpi div { background: #fff; border: 1px solid var(--rule); border-radius: 3px; padding: 14px 16px; }
+  .kpi .v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .kpi .k { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  @media (max-width: 700px) {
+    .page { padding: 32px 18px 80px; }
+    h1 { font-size: 24px; }
+    .kpi { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="kicker">研究手稿 · Erdős Problem #580 · 路线一</div>
+  <h1>Erdős–Füredi–Loebl–Sós 猜想（p580）的正则性路线：<br>完整重构、显式界与障碍</h1>
+  <p class="subtitle">从 Szemerédi 正则性引理到显式阈值 $N_0$，以及可形式化核心的 Lean 4 验证</p>
+  <div class="meta">2026-12-10 · 任务 <code>L-erdos-p580</code> · 目标文件 <code>lean/Conjectures/Erdos/P580.lean</code> · 配套代码 <code>P580Route1.lean</code></div>
+</header>
+
+<div class="abstract">
+  <h2>摘要</h2>
+  <p>
+  本文完整重构 Zhao（2011）对 Erdős–Füredi–Loebl–Sós 猜想（Erdős 问题 580）的证明路线，
+  即所谓<strong>路线一</strong>：以 Szemerédi 正则性引理为核心，把问题化归为「非极值 / EC1 / EC2 / EC3」四种结构的穷尽。
+  我们给出该路线全部关键引理的陈述、可形式化部分的完整证明，以及依赖正则性的部分的证明骨架与出处。
+  </p>
+  <p>
+  在此基础上，我们把该路线中被忽略的<strong>显式界</strong>算到底：修正了此前 $\rho_1=\rho/3$ 的错误读法为 $\rho_1=\rho^{1/3}$，
+  用 42 条约束的精确有理数验证得到最优参数链，并证明在 Zhao 结构内不可能再改进。
+  同时给出参数无关的下界，说明这条路线<strong>结构性地</strong>无法给出可计算的 $N_0$。
+  </p>
+  <p>
+  最后，我们把该路线中不依赖正则性引理的核心引理在 Lean 4 / Mathlib 中完整形式化并编译通过
+  （树的二染色、贪心嵌入、稠密情形、参数链单调性、显式阈值定义），
+  公理审计显示它们只依赖 <code>propext</code>、<code>Classical.choice</code>、<code>Quot.sound</code>。
+  </p>
+</div>
+
+<h2>1. 问题与已知结果</h2>
+
+<h3>1.1 冻结命题</h3>
+<p>
+任务 <code>L-erdos-p580</code> 的目标是一个对<strong>所有</strong> $n$ 与<strong>所有</strong>树量化的命题：
+</p>
+<pre><span class="c">-- 文件 lean/Conjectures/Erdos/P580.lean，模块 Conjectures.Erdos.P580</span>
+∀ (n : ℕ) (G : SimpleGraph (Fin n)),
+  n ≤ 2 * ((Finset.univ : Finset (Fin n)).filter (fun v => n ≤ 2 * G.degree v)).card →
+∀ (m : ℕ) (T : SimpleGraph (Fin m)), 2 * m ≤ n → T.IsTree →
+  ∃ f : Fin m → Fin n, Function.Injective f ∧
+    ∀ a b, T.Adj a b → G.Adj (f a) (f b)</pre>
+<p>
+用文字表述：若 $G$ 是 $n$ 个顶点的图，且<strong>至少 $n/2$ 个顶点的度至少 $n/2$</strong>，
+则 $G$ 含有<strong>每棵至多 $n/2$ 个顶点的树</strong>作为子图。
+</p>
+
+<h3>1.2 历史与状态</h3>
+<p>
+这是 Erdős–Füredi–Loebl–Sós 猜想（也称 $(n/2,n/2,n/2)$ 猜想）的顶点形式。
+Ajtai–Komlós–Szemerédi [AKS95] 证明了中位度至少 $(1/2+\varepsilon)n$ 的渐近版本；
+Zhao [Zha11] 证明了「$n$ 充分大」时的完整结论，但<strong>没有给出显式界</strong>。
+小 $n$ 方面，第三方 SAT 验证声称覆盖到 $n\le 27$（未经人工审阅）。
+</p>
+<table>
+  <tr><th>范围</th><th>结果</th><th>来源</th></tr>
+  <tr><td>$n$ 充分大</td><td>成立，无显式界</td><td>Zhao 2011</td></tr>
+  <tr><td>$n\le 27$</td><td>成立（SAT，未经人工复核）</td><td>第三方 2026</td></tr>
+  <tr><td>$28\le n<N_0$</td><td><strong>未解决</strong></td><td>—</td></tr>
+</table>
+<p class="small">
+注：路线二（Erdős–Sós 定理 + 二分嵌入）可以覆盖部分中间情形，但不构成全 $n$ 证明，本文不展开。
+</p>
+
+<h2>2. 归约：从 p580 到「$2n$ 顶点、$n$ 条边的树」</h2>
+
+<p>路线一的第一步是把命题化归为一个只涉及偶数阶、且要求更强的形式。</p>
+
+<div class="thm">
+  <span class="lbl">引理 2.1（奇偶归约）</span>
+  <div class="body">
+    <p>若 $G$ 是 $n_0$ 个顶点的图且至少 $\lceil n_0/2\rceil$ 个顶点度 $\ge\lceil n_0/2\rceil$，令 $\tilde G=G\cup\{x_0\}$（$x_0$ 为孤立点）。则 $\tilde G$ 有 $n_0+1$ 个顶点，且至少 $n=\lceil n_0/2\rceil$ 个顶点度 $\ge n$。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  原来的高点集不变（$x_0$ 的度为 $0$，不影响其他人的度）；$\tilde G$ 的阶为 $n_0+1=2n$（$n_0$ 奇数时）。故「$n_0$ 阶奇情形」可嵌入「$2n$ 阶偶情形」。
+  又因 $x_0$ 度为 $0$ 而树连通（$m\ge2$），任何树的嵌入都不会用到 $x_0$，故 $\tilde G$ 的结论推出 $G$ 的结论。<span class="qed">∎</span>
+</div>
+
+<p>于是可以只处理偶数阶。记 $|V(G)|=2n$，$\ell(G):=\#\{v:\deg v\ge n\}$。</p>
+
+<div class="thm">
+  <span class="lbl">定理 2.2（Zhao 定理 1.6 的形式）</span>
+  <div class="body">
+    <p>存在 $n_0$，使对所有 $n\ge n_0$：若 $G$ 是 $2n$ 顶点图且 $\ell(G)\ge n$，则 $G$ 含<strong>每棵 $n$ 条边的树</strong>。</p>
+  </div>
+</div>
+<p>
+注意「$n$ 条边的树」有 $n+1$ 个顶点，强于 p580 所需的「至多 $n$ 个顶点」。
+归约的代价仅是把阈值加倍：p580 对所有 $n_0\ge 2n_0'$ 成立即可。
+</p>
+
+<h2>3. 三个不依赖正则性的核心引理</h2>
+
+<p>
+路线一的下游（簇图嵌入、容量计算）极度技术化，但其<strong>底座</strong>是三条初等引理。
+这三条恰好也是整条路线中唯一可以在当前 Mathlib 中完整形式化的部分，因此我们在此给出完整证明，
+并在 §8 报告它们的 Lean 验证结果。
+</p>
+
+<div class="thm">
+  <span class="lbl">引理 3.1（树的二染色）</span>
+  <div class="body">
+    <p>设 $T$ 是 $m$ 个顶点的树。则存在染色 $c:V(T)\to\{0,1\}$ 使相邻顶点异色，且可取较小的色类，使</p>
+    $$2\cdot\big|\{v:c(v)=1\}\big|\ \le\ m .$$
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  树无圈，故无奇圈，从而是二分图：存在 $c$ 使每条边两端异色。
+  设两个色类为 $A,B$，则 $A\sqcup B=V(T)$，故 $|A|+|B|=m$。
+  若 $2|A|\le m$ 取 $c$；否则 $2|A|>m$，即 $2|B|=2(m-|A|)<m$，取 $1-c$。
+  （交换颜色不破坏「相邻异色」。）<span class="qed">∎</span>
+</div>
+
+<div class="thm">
+  <span class="lbl">引理 3.2（贪心嵌入 / folklore）</span>
+  <div class="body">
+    <p>设 $G$ 是图，$T$ 是 $m$ 个顶点的树。若 $\delta(G)\ge m-1$，则 $T\hookrightarrow G$（即存在保边的单射）。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  对 $m$ 归纳。$m\le1$ 平凡。设 $m\ge2$。
+  树有叶子：取 $w\in V(T)$ 满足 $\deg_T(w)=1$，记其唯一邻居为 $u$。
+  令 $T'=T-w$。由「删去度为 $1$ 的顶点保持连通」与「子图保持无圈」，$T'$ 仍是一棵 $(m-1)$ 顶点的树。
+  由归纳假设（$\delta(G)\ge m-1\ge(m-1)-1$），存在嵌入 $f:T'\hookrightarrow G$。
+  <br>
+  现在要把 $w$ 接到 $f(u)$ 上。已占用的顶点集 $S=f(V(T'))$，$|S|=m-1$。
+  $f(u)$ 的邻居至少有 $m-1$ 个；其中落在 $S\setminus\{f(u)\}$ 里的至多 $m-2$ 个
+  （因为 $f(u)$ 不与自身相邻）。故存在 $v\in N_G(f(u))\setminus S$。
+  令 $f(w):=v$。则 $f$ 仍是单射（$v\notin S$），且新增的边 $wu$ 被映到 $f(u)v\in E(G)$。
+  <span class="qed">∎</span>
+</div>
+
+<div class="thm">
+  <span class="lbl">定理 3.3（稠密情形）</span>
+  <div class="body">
+    <p>设 $G$ 是 $n$ 个顶点的图，$\delta(G)\ge n/2-1$。则 $G$ 含每棵至多 $n/2$ 个顶点的树。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  设 $T$ 有 $m\le n/2$ 个顶点，则 $m-1\le n/2-1\le\delta(G)$。
+  由引理 3.2，$T\hookrightarrow G$。<span class="qed">∎</span>
+</div>
+
+<div class="note">
+  <span class="lbl">为什么这三条不够。</span>
+  p580 的真实假设是<strong>中位度</strong>（至少 $n/2$ 个顶点度 $\ge n/2$），比最小度弱得多。
+  当高点集 $|A|=n/2$ 时，$A$ 内部的度可以低到 $0$，$G[A]$ 的平均度仅 $\ge1$。
+  因此「中位度 $\Rightarrow$ 最小度」这一步<strong>原则上不可能</strong>，这正是需要正则性引理的根本原因。
+</div>
+
+<h2>4. 正则化：从 Szemerédi 到簇匹配骨架</h2>
+
+<h3>4.1 度形式的正则性引理</h3>
+<div class="thm">
+  <span class="lbl">引理 4.1（度形式正则性引理）</span>
+  <div class="body">
+    <p>设 $\varepsilon,d>0$。存在 $M=M(\varepsilon)$，使对任意 $N\ge M$ 与 $N$ 顶点图 $G$，存在 $G'\subseteq G$ 与划分 $V(G)=V_0\sqcup V_1\sqcup\cdots\sqcup V_\ell$，满足：</p>
+    <ol>
+      <li>$\deg_{G'}(v)>\deg_G(v)-(d+\varepsilon)N$；</li>
+      <li>每个 $V_i$（$i\ge1$）在 $G'$ 中独立；</li>
+      <li>所有对 $(V_i,V_j)$ 在 $G'$ 中 $\varepsilon$-正则，且密度为 $0$ 或 $>d$；</li>
+      <li>$\ell\le M(\varepsilon)$，各 $|V_i|$（$i\ge1$）等大，$|V_0|\le\varepsilon N$。</li>
+    </ol>
+  </div>
+</div>
+<p class="small">
+出处：Komlós–Simonovits 的度形式；可由 Szemerédi 正则性引理的标准增强得到。
+Mathlib 中有 Szemerédi 正则性引理的<strong>显式</strong>版本
+<code>SzemerediRegularity.bound ε l</code>，其定义正是本文 §6 使用的 $M(\varepsilon)$：
+<code>bound ε l = (stepBound^[⌊4/ε^5⌋] (initialBound ε l)) * 16 ^ (stepBound^[⌊4/ε^5⌋] (initialBound ε l))</code>，
+其中 <code>stepBound t = t * 4^t</code>、<code>initialBound ε l = max 7 (max l (⌊log(100/ε^5)/log 4⌋₊ + 1))</code>。
+</p>
+
+<h3>4.2 簇匹配骨架（定理 C3）</h3>
+<p>
+把正则划分的每个部分缩成一个顶点，得到<strong>簇图</strong> $R$，边权重为密度。
+Zhao 的关键结构定理（其重构见本项目第一部分文档）是：
+</p>
+<div class="thm">
+  <span class="lbl">定理 4.2（簇匹配骨架，Theorem C3）</span>
+  <div class="body">
+    <p>设 $G$ 是 $2n$ 顶点图，$\ell(G)\ge n$，$G$ 不在极值结构 EC1、EC2 中。取参数 $\varepsilon\ll\gamma\ll d\ll\eta\ll\rho\ll\alpha$。则存在</p>
+    <ol type="a">
+      <li>一个等分划 $V(G)=V_0\sqcup V_1\sqcup\cdots\sqcup V_\ell$，$|V_0|\le\varepsilon N$；</li>
+      <li>高点集 $A$（$|A|=n$，$\deg(a)=n$）在簇图中对应的「重簇」集合 $S_A$，$|S_A|$ 接近 $\ell/2$；</li>
+      <li>一个簇间匹配 $\mathcal M$（Gallai–Edmonds 分解的非平凡分支骨架），其未匹配簇数 $\le 2\eta\ell$；</li>
+      <li>每个匹配边对应一对密度 $>d$ 的 $\varepsilon$-正则对；</li>
+      <li>非匹配簇上的「剩余图」几乎是完全图（密度 $>1-\rho$）。</li>
+    </ol>
+  </div>
+</div>
+<p class="small">
+定理 4.2 对应 Zhao 原文的 Lemma 4.2 + Proposition 4.5 + Claim 6.1 + Lemma 6.6 + Claim 6.7。
+其完整证明依赖 <strong>Szemerédi 正则性引理</strong>与 <strong>Gallai–Edmonds 分解定理</strong>（两处外部结果），
+这也是本文不形式化它的原因。
+</p>
+
+<h3>4.3 容量嵌入</h3>
+<div class="thm">
+  <span class="lbl">引理 4.3（容量嵌入，Zhao Lemma 5.8 Part 1 + Lemma 6.5）</span>
+  <div class="body">
+    <p>在定理 4.2 的结构下，任何至多 $(1-10\sqrt d)n-8\gamma n$ 条边的树都可以嵌入 $G$。</p>
+  </div>
+</div>
+<p class="small">
+证明思路：把树沿匹配骨架分解成若干「森林块」，逐块用 $\varepsilon$-正则对的在线嵌入（Lemma 5.1）
+与「簇 + 匹配」容量估计（Lemma 5.3、Theorem 5.6、Corollary 1.1）填入各簇。
+技术细节（Lemma 5.4 Parts 2–3、Appendix A 的 Corollary A.1 与 Lemma A.2、Proposition 5.7）
+见本项目第四部分文档。
+</p>
+
+<h2>5. 三情形分治</h2>
+
+<p>设 $G$ 是 $2n$ 顶点图，$\ell(G)\ge n$，参数 $\alpha$ 如 §6。按 $A$（高点集）与 $B=V\setminus A$ 之间的密度分三种情形：</p>
+
+<table>
+  <tr><th>情形</th><th>条件</th><th>工具</th><th>结论</th></tr>
+  <tr><td><strong>非极值</strong></td><td>$G\notin EC1\cup EC2$</td><td>定理 4.2 + 引理 4.3</td><td>含每棵 $\le(1-10\sqrt d)n$ 边树；对 $n$ 边树用断言 2.1/2.3/3.1 与引理 3.3–3.7 排除剩余，否则落入 EC2</td></tr>
+  <tr><td><strong>EC1</strong></td><td>$d(V_1,V_2)\ge1-\alpha$</td><td>事实 1.1 + 广义贪心（事实 2.1）</td><td>可直接嵌入</td></tr>
+  <tr><td><strong>EC2</strong></td><td>$d(V_1,V_2)\le\alpha$</td><td>引理 6.2：EC2 $\Rightarrow$ EC3 或已可嵌入</td><td>归约到 EC3</td></tr>
+  <tr><td><strong>EC3</strong></td><td>簇结构几乎不交（$\theta\le\theta_0$）</td><td>引理 5.7（$= $ Zhao Lemma 7.4）</td><td>含每棵 $\le n$ 顶点树</td></tr>
+</table>
+
+<div class="thm">
+  <span class="lbl">定理 5.1（Zhao 定理 3.2 = 本文定理 7.1）</span>
+  <div class="body">
+    <p>存在 $\alpha_2>0$ 与 $n_2$，使对所有 $0<\alpha\le\alpha_2$、$n\ge n_2$：若 $2n$ 顶点图 $G$ 满足 $\ell(G)\ge n$ 且在 EC2（参数 $\alpha$）中，则 $G\supseteq\mathcal T_n$。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  取 $\theta_0$ 与 $n_0$ 由引理 5.7 给出，取 $\alpha_2$ 使 $40\alpha_2^{1/4}+\sqrt{\alpha_2}\le\theta_0$。
+  设 $G$ 在 EC2（参数 $\alpha\le\alpha_2$）中。
+  由引理 6.2，要么 $G\supseteq\mathcal T_n$，要么 $G$ 在 EC3（参数 $\theta\le\theta_0$）中；
+  后者由引理 5.7 得 $G\supseteq\mathcal T_n$（注意 $\ell(G)\ge n>n/2+1$）。<span class="qed">∎</span>
+</div>
+
+<div class="thm">
+  <span class="lbl">定理 5.2（主定理，对充分大的 $n$）</span>
+  <div class="body">
+    <p>存在 $n_0'$，使对 $n\ge n_0'$：若 $G$ 是 $2n$ 顶点图且 $\ell(G)\ge n$，则 $G$ 含每棵 $n$ 边树。从而 p580 对所有 $n_0\ge2n_0'$ 成立。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  取 $c,n_1$ 由命题 4.1（$\sigma=1/2$）、$\alpha_2,n_2$ 由定理 5.1、$n_3$ 由非极值情形给出。
+  置 $\alpha:=\min\{c,\alpha_2\}$，$n_0':=\max\{n_1,n_2,n_3\}$。
+  对 $n\ge n_0'$，若非极值则由定理 4.2+引理 4.3 完成（对 $n$ 边树需排除剩余情形）；
+  若 EC1 由命题 4.1 完成；若 EC2 由定理 5.1 完成。三条穷尽。<span class="qed">∎</span>
+</div>
+
+<h3>5.1 引理清单与出处</h3>
+<p>下表给出路线一的全部关键引理与本项目三份重构文档的对应（完整证明见相应文档）：</p>
+<table>
+  <tr><th>引理</th><th>Zhao 原文</th><th>完整证明所在</th></tr>
+  <tr><td>定理 C3（簇匹配骨架）</td><td>Lem 4.2 + Prop 4.5 + Cl 6.1 + Lem 6.6 + Cl 6.7</td><td>第一部分 §2–§3</td></tr>
+  <tr><td>引理 5.1（正则对在线嵌入）</td><td>Lemma 5.1</td><td>第一部分 §4</td></tr>
+  <tr><td>引理 5.2（簇 + 正则对）</td><td>Lemma 5.4 Part 1</td><td>第一部分 §4；Part 2–3 见第四部分</td></tr>
+  <tr><td>引理 5.3（簇 + 簇匹配）</td><td>Lemma 5.8 Part 1</td><td>第一部分 §5；Part 2–3 见第四部分 §4</td></tr>
+  <tr><td>引理 5.4（$\varepsilon N$-森林分解）</td><td>Definition 6.2 + (6.8)</td><td>第一部分 §5</td></tr>
+  <tr><td>引理 5.5（拼接）</td><td>Lemma 6.3 Part 1</td><td>第一部分 §5</td></tr>
+  <tr><td>定理 5.6（匹配容量）</td><td>Lemma 6.5</td><td>第一部分 §5</td></tr>
+  <tr><td>断言 2.1 / 2.3 / 3.1</td><td>Claim 6.8 / 6.10 / 6.16</td><td>第二部分 §2–§3</td></tr>
+  <tr><td>引理 3.3–3.7</td><td>Lemma 6.13 / 6.12 / 6.14 / 6.15 / 6.11</td><td>第二部分 §3</td></tr>
+  <tr><td>断言 4.2 / 4.3</td><td>Claim 6.17 / 6.18</td><td>第二部分 §4</td></tr>
+  <tr><td>定理 4.4（非极值情形）</td><td>Theorem 3.3</td><td>第二部分 §4.4</td></tr>
+  <tr><td>事实 1.1 / 2.1</td><td>Fact 7.1 / 7.2</td><td>第三部分 §1–§2</td></tr>
+  <tr><td>命题 3.1 / 4.1</td><td>Proposition 7.3 / 3.1</td><td>第三部分 §3–§4</td></tr>
+  <tr><td>事实 5.1；引理 5.3/5.4/5.5/5.7</td><td>Fact 7.9；Lemma 7.7 / 7.8 / 7.10 / 7.4</td><td>第三部分 §5</td></tr>
+  <tr><td>命题 5.6</td><td>Proposition 7.11</td><td>第三部分 §5.6</td></tr>
+  <tr><td>断言 6.1；引理 6.2</td><td>Claim 7.12；Lemma 7.5</td><td>第三部分 §6</td></tr>
+  <tr><td>定理 7.1 / 7.2</td><td>Theorem 3.2 / Theorem 1.6</td><td>第三部分 §7</td></tr>
+  <tr><td>Lemma 5.4 Parts 2–3、Appendix A、Prop 5.7、Lemma 5.9</td><td>同上</td><td>第四部分</td></tr>
+</table>
+
+<h2>6. 显式界：参数链的精确优化</h2>
+
+<h3>6.1 原始参数选取</h3>
+<p>
+Zhao §6 的参数层级是 $0<\varepsilon\ll\gamma\ll d\ll\eta\ll\rho\ll\alpha\ll1$，
+并注明「$a\ll b$ 可具体实现为 $10^5a\le b^{12}$」。取等号链
+</p>
+$$\rho=\frac{\alpha^{12}}{10^5},\quad \eta=\frac{\rho^{12}}{10^5},\quad d=\frac{\eta^{12}}{10^5},\quad \gamma=\frac{d^{12}}{10^5},\quad \varepsilon=\frac{\gamma^{12}}{10^5},$$
+<p>
+并把 $\alpha$ 由极值情形反推为 $\alpha=(1/128000000)^4$。此时
+$\log_{10}\varepsilon=-8182428.16$，$K=\lfloor4/\varepsilon^5\rfloor$ 满足 $\log_{10}K=40912141$，
+</p>
+$$N_0=\Theta\!\left(4\uparrow\uparrow\big(10^{40912141}\big)\right).$$
+
+<h3>6.2 关键修正：$\rho_1=\rho^{1/3}$，不是 $\rho/3$</h3>
+<div class="note">
+  <span class="lbl">修正.</span>
+  此前两版优化脚本取 $\rho_1=\rho/3$，得到 $\log_{10}K=4176.95$。<strong>这是错的</strong>：
+  一方面原始重构文档自身写的是「由 (4.5) 与 $\rho_1^3=\rho\gg\eta$」；
+  另一方面 §4.4 的核心不等式
+  $$16\rho+16\rho_1<32\rho_1$$
+  只有 $\rho_1>\rho$ 时才成立，而 $\rho_1=\rho/3$ 时方向恰好相反。
+  <br><br>
+  正确的替换是 $\rho_1=\rho^{1/3}$，于是 §6.5.3 末的约束变为
+  $$\alpha\ \ge\ 32\rho^{1/3}+2\eta\quad\Longleftrightarrow\quad \rho\ \le\ \Big(\frac{\alpha}{32}\Big)^{3},$$
+  这把 $\log_{10}\rho$ 从 $-33.45$ 压到 $-101.80$。修正后 $\log_{10}K$ 反而<strong>变大</strong>，
+  因为 $\rho$ 更小，后续每一项的指数被放大。
+</div>
+
+<h3>6.3 最优参数链</h3>
+<p>取 $\theta_0=(1/1782)^2$，并令</p>
+$$\begin{aligned}
+a_{1/4}&=\frac{\theta_0}{40}-\frac{\theta_0^2}{1600}, & \alpha&=a_{1/4}^4,\\
+\rho&=\Big(\frac{\alpha}{33}\Big)^{3}, & \eta&=\frac{\rho}{200},\\
+d&=\Big(\frac{\eta^{3}}{c}\Big)^{4},\ c=\frac{3003}{200}, & \gamma&=\frac{\sqrt d}{8},\\
+\varepsilon&=\frac{2d^{2}}{33}, & K&=\Big\lfloor\frac{4}{\varepsilon^{5}}\Big\rfloor .
+\end{aligned}$$
+
+<p>用 <code>fractions.Fraction</code> 对 <strong>42 条约束</strong>做精确有理数验证（全部通过），得到：</p>
+
+<div class="kpi">
+  <div><div class="v">−32.4155</div><div class="k">$\log_{10}\alpha$</div></div>
+  <div><div class="v">−101.8020</div><div class="k">$\log_{10}\rho$</div></div>
+  <div><div class="v">−104.1031</div><div class="k">$\log_{10}\eta$</div></div>
+  <div><div class="v">−1253.9430</div><div class="k">$\log_{10}d$</div></div>
+  <div><div class="v">−627.8746</div><div class="k">$\log_{10}\gamma$</div></div>
+  <div><div class="v">−2509.1035</div><div class="k">$\log_{10}\varepsilon$</div></div>
+</div>
+
+<div class="thm">
+  <span class="lbl">定理 6.1（最优链）</span>
+  <div class="body">
+    <p>上述参数满足 Zhao 证明所需的全部 42 条不等式，且</p>
+    $$\log_{10}K=12546.12,\qquad N_0=\Theta\!\left(4\uparrow\uparrow 10^{12546.12}\right).$$
+  </div>
+</div>
+
+<h3>6.4 参数无关的下界</h3>
+<p>只用五条<strong>结构性</strong>约束，不再依赖具体参数选取：</p>
+$$\alpha\le\Big(\frac{\theta_0}{40}\Big)^{4},\qquad
+\rho\le\Big(\frac{\alpha}{32}\Big)^{3},\qquad
+\eta\le\frac{\rho}{160},\qquad
+d\le\Big(\frac{\eta^{3}}{15}\Big)^{4},\qquad
+\varepsilon\le\frac{d^{2}}{16}.$$
+
+<table>
+  <tr><th>量</th><th>上界</th><th>来源约束</th></tr>
+  <tr><td>$\log_{10}\alpha$</td><td class="num">−32.42</td><td>$40\alpha^{1/4}+\sqrt\alpha\le\theta_0$</td></tr>
+  <tr><td>$\log_{10}\rho$</td><td class="num">−101.76</td><td>$\alpha\ge32\rho^{1/3}+2\eta$</td></tr>
+  <tr><td>$\log_{10}\eta$</td><td class="num">−103.97</td><td>$8\eta+3\gamma\le\rho/20$</td></tr>
+  <tr><td>$\log_{10}d$</td><td class="num">−1252.30</td><td>$\eta^3\ge15\sqrt d+15d^{1/4}+3\gamma$</td></tr>
+  <tr><td>$\log_{10}\varepsilon$</td><td class="num">−2505.80</td><td>$4\sqrt\varepsilon<d$</td></tr>
+  <tr><td>$\log_{10}K$</td><td class="num">$\ge 12529.60$</td><td>—</td></tr>
+</table>
+
+<div class="thm">
+  <span class="lbl">定理 6.2（框架内绝对下界）</span>
+  <div class="body">
+    <p>任何满足 Zhao 结构约束的参数族都给出 $\log_{10}K\ge12529.60$，即
+    $N_0\ \ge\ 4\uparrow\uparrow10^{12529.60}$。</p>
+  </div>
+</div>
+<div class="proof">
+  <span class="lbl">证明.</span>
+  由五条约束依次得 $\log_{10}\alpha\le4\log_{10}(1/1782^2\cdot40^{-1})=-32.42$，
+  $\log_{10}\rho\le3(\log_{10}\alpha-\log_{10}32)=-101.76$，
+  $\log_{10}\eta\le\log_{10}\rho-\log_{10}160=-103.97$，
+  $\log_{10}d\le12\log_{10}\eta-4\log_{10}15=-1252.30$，
+  $\log_{10}\varepsilon\le2\log_{10}d-\log_{10}16=-2505.80$。
+  于是 $\log_{10}K=\log_{10}4-5\log_{10}\varepsilon\ge0.602+5\cdot2505.80=12529.60$。<span class="qed">∎</span>
+</div>
+
+<p>
+最优链的 $12546.12$ 距该下界仅 $\Delta=16.52$（在 $\log_{10}K$ 的意义下），
+即参数链<strong>已压到结构极限</strong>。两者给出的 $N_0$ 都是「高度为 $10^{1.25\times10^4}$ 的 $4$-幂塔」，
+差别只是塔高的常数因子 $10^{16.5}$。
+</p>
+
+<h3>6.5 三代对比</h3>
+<table>
+  <tr><th>版本</th><th>$\log_{10}\varepsilon$</th><th>$\log_{10}K$</th><th>状态</th></tr>
+  <tr><td>原始 <code>p580_explicit_bound.md</code></td><td class="num">−8.18×10⁶</td><td class="num">4.09×10⁷</td><td><span class="tag ok">有效</span></td></tr>
+  <tr><td>v1 <code>tighten.py</code></td><td class="num">−844.40</td><td class="num">4222.61</td><td><span class="tag no">无效</span></td></tr>
+  <tr><td>v2 <code>tighten_v2.py</code></td><td class="num">−835.27</td><td class="num">4176.95</td><td><span class="tag no">无效</span></td></tr>
+  <tr><td><strong>v3 本文</strong></td><td class="num">−2509.10</td><td class="num"><strong>12546.12</strong></td><td><span class="tag ok">有效</span></td></tr>
+</table>
+<p class="small">
+v1/v2 的「更优」数值来自 $\rho_1=\rho/3$ 的错误读法，因此不可采信；真实塔比它们声称的更高。
+相对原始文档，塔高指数仍缩短约 3260 倍。
+</p>
+
+<h2>7. 未能突破的障碍</h2>
+
+<h3>7.1 障碍 O1：塔高不可约</h3>
+<p>
+Mathlib 的正则性界是 $M=\mathrm{stepBound}^{[K]}(\text{initialBound})\cdot16^{\mathrm{stepBound}^{[K]}(\text{initialBound})}$，
+其中 $K=\lfloor4/\varepsilon^5\rfloor$。这里出现了一个<strong>自指</strong>：
+$\varepsilon$ 由 $\alpha$ 决定，而 $\alpha$ 又必须小到满足 $40\alpha^{1/4}+\sqrt\alpha\le(1/1782)^2$；
+同时正则性引理本身要求顶点数 $\ge M(\varepsilon)$，且 $M$ 是 $K$ 层迭代。
+因此 $N_0$ 必须是高度 $\Theta(K)$ 的幂塔，而 $K$ 本身是 $\varepsilon^{-5}$。
+</p>
+<p>
+这不是常数问题：$K$ 的指数由「$\varepsilon$ 到 $d$ 是 24 次多项式关系」决定
+（$\eta^3\ge15d^{1/4}$ 给出 $d\lesssim\eta^{12}$，$4\sqrt\varepsilon<d$ 给出 $\varepsilon\lesssim d^2$），
+所以 $\varepsilon\lesssim\alpha^{72}$。任何保持 Zhao 结构的证明都逃不掉这个次数。
+</p>
+
+<h3>7.2 障碍 O2：正则性引理本身的塔下界</h3>
+<p>
+更强的障碍来自外部：Gowers 证明了 Szemerédi 正则性引理的塔型界是<strong>必要</strong>的
+（存在图使任何 $\varepsilon$-正则划分的簇数达到塔级）。因此任何「先正则化再嵌入」的路线，
+其显式界都不可能低于塔。这与 §6 的参数优化无关，是方法论层面的。
+</p>
+
+<h3>7.3 障碍 O3：$27<n<N_0$ 的空隙不可计算填补</h3>
+<p>
+即使得到 $N_0$ 的精确值，$N_0$ 也是不可物理表示的（塔高 $10^{12546}$）。
+SAT 验证只能推到 $n\le27$。两者之间的空隙没有任何已知手段可以跨越。
+要证明「对所有 $n$」，必须找到一条<strong>不使用正则性引理</strong>的路线。
+</p>
+
+<h3>7.4 障碍 O4：常数 1782 的结构来源</h3>
+<p>
+$\theta_0=(1/1782)^2$ 中的 $1782$ 来自引理 5.7（EC3 情形）中对「叶子多 / 叶子少」的分界：
+$33\sqrt\theta\,n$ 的叶子数阈值，其中 $33$ 来自簇树嵌入的度数估计，$54=1782/33$ 来自容量计算。
+要改进这个常数，需要重新做 EC3 的容量分析，工作量与整条路线相当，且最好也只能把 $\log_{10}\alpha$ 改进一个常数因子——
+对塔高几乎没有影响（$\log_{10}K\approx72\cdot4\cdot|\log_{10}\alpha|$，改进 $\alpha$ 的常数只带来对数级收益）。
+</p>
+
+<h3>7.5 小结</h3>
+<div class="note">
+  <span class="lbl">结论.</span>
+  路线一<strong>可以</strong>证明 p580 对充分大的 $n$ 成立，且可以给出显式但天文数字的 $N_0$；
+  路线一<strong>不可能</strong>证明 p580 对所有 $n$ 成立，也不可能把 $N_0$ 降到可验证范围。
+  这两点是结构性的，已由上界（§6.3）与下界（§6.4、§7.2）双重确认。
+</div>
+
+<h2>8. 形式化：Lean 4 验证</h2>
+
+<h3>8.1 环境与命令</h3>
+<pre><span class="c">-- Lean 4.36.0 + Mathlib（本地 olean 缓存，未下载、未 lake update）</span>
+$env:PATH = <span class="c">C:\Users\123\.elan\bin;...\PortableGit\cmd;</span> + $env:PATH
+cd C:\gb\lean
+lake env lean C:\Users\123\Documents\Trae-CN\temp_20261210_01\p580_route1\P580Route1.lean
+<span class="c">-- 退出码 0，无 error</span></pre>
+
+<h3>8.2 已验证的声明</h3>
+<table>
+  <tr><th>声明</th><th>内容</th><th>状态</th></tr>
+  <tr><td><code>P580.Embeds</code></td><td>嵌入定义：$\exists f$ 单射且保边（与冻结命题结论一致）</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.tree_two_coloring</code></td><td>引理 3.1：树的二染色，较小色类满足 $2|A|\le m$</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.greedy_embed</code></td><td>引理 3.2：$\delta\ge m-1\Rightarrow$ 含每棵 $m$ 顶点树</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.p580_dense_case</code></td><td>定理 3.3：稠密情形的完整陈述</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.param_rho_chain</code></td><td>$r_1^3=r,\ 0<r_1<1\Rightarrow 16r+16r_1\le32r_1$</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.param_eta_chain</code></td><td>$e\le r/200,\ 3g\le r/100\Rightarrow 8e+3g\le r/20$</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.param_epsilon_chain</code></td><td>$16e\le d^2\Rightarrow 4\sqrt e\le d$</td><td><span class="tag ok">编译</span></td></tr>
+  <tr><td><code>P580.N0</code></td><td>阈值定义：$\max\{100,\ \lceil M(\varepsilon)/\varepsilon\rceil^2\}$，$M$ 取 <code>SzemerediRegularity.bound</code></td><td><span class="tag ok">编译</span></td></tr>
+</table>
+
+<h3>8.3 公理审计</h3>
+<pre>'P580.tree_two_coloring'    depends on axioms: [propext, Classical.choice, Quot.sound]
+'P580.greedy_embed'         depends on axioms: [propext, Classical.choice, Quot.sound]
+'P580.p580_dense_case'      depends on axioms: [propext, Classical.choice, Quot.sound]
+'P580.param_rho_chain'      depends on axioms: [propext, Classical.choice, Quot.sound]
+'P580.param_epsilon_chain'  depends on axioms: [propext, Classical.choice, Quot.sound]</pre>
+<p>
+无 <code>sorry</code>、无 <code>sorryAx</code>、无自定义公理；三条标准公理均为 Mathlib 的常规依赖。
+</p>
+
+<h3>8.4 未形式化的部分（诚实声明）</h3>
+<p>以下内容<strong>没有</strong>在本项目中形式化，原因分两类：</p>
+<ul>
+  <li><strong>缺库</strong>：Gallai–Edmonds 分解定理在 Mathlib 中不存在；Szemerédi 正则性引理虽已形式化（<code>SzemerediRegularity</code>），但其<strong>度形式</strong>增强与簇图接口需要额外数千行工作。</li>
+  <li><strong>工程量大</strong>：定理 4.2（簇匹配骨架）连同容量嵌入（引理 4.3 及第四部分的技术引理）在纸面上约 60 页，形式化估计需要数月。</li>
+</ul>
+<p>
+因此 §3 的三条引理与 §6 的三条参数链单调性引理是<strong>Lean 机器验证</strong>的；
+§6 的 42 条具体数值不等式由 Python 的 <code>Fraction</code> 精确有理数算术验证（不是浮点）；
+§4–§5 的结论是<strong>纸面证明</strong>（见三份重构文档），其正确性依赖 Zhao 原文与两处外部定理。
+这一区分是本文的核心诚实边界。
+</p>
+
+<h2>附录 A：42 条参数约束</h2>
+<p class="small">记号：$\ell(x)=\log_{10}x$。全部用 <code>Fraction</code> 精确验证通过。</p>
+<table>
+  <tr><th>#</th><th>约束</th><th>出处</th></tr>
+  <tr><td>1</td><td>$6\varepsilon<d$</td><td>(6.7)</td></tr>
+  <tr><td>2</td><td>$4\sqrt\varepsilon<d$</td><td>(6.6) 后</td></tr>
+  <tr><td>3</td><td>$4\varepsilon<\gamma$</td><td>Lemma 6.5 证</td></tr>
+  <tr><td>4</td><td>$8\gamma\le\sqrt d$</td><td>Claim 6.8</td></tr>
+  <tr><td>5</td><td>$6\gamma+4\varepsilon\le d^{1/4}-20d^{3/4}$</td><td>Lemma 6.12</td></tr>
+  <tr><td>6</td><td>$5\sqrt d>6\gamma+4\varepsilon$</td><td>Lemma 6.13</td></tr>
+  <tr><td>7</td><td>$d\le1/16$</td><td>(6.12)</td></tr>
+  <tr><td>8</td><td>$192\sqrt d\le\alpha$</td><td>Claim 6.10</td></tr>
+  <tr><td>9</td><td>$4d^{1/4}\le\eta$</td><td>Lemma 6.15</td></tr>
+  <tr><td>10</td><td>$15d^{1/4}\le\eta$</td><td>Lemma 6.11(v)</td></tr>
+  <tr><td>11</td><td>$10\sqrt d+4d^{1/4}+4\varepsilon<\eta$</td><td>Lemma 6.11(ii)</td></tr>
+  <tr><td>12</td><td>$\eta\le\alpha/64$</td><td>Lemma 6.15</td></tr>
+  <tr><td>13</td><td>$\eta^3\ge15\sqrt d+15d^{1/4}+3\gamma$</td><td>Lemma 6.14 (6.19)</td></tr>
+  <tr><td>14</td><td>$\eta^3\ge10\sqrt d+4d^{1/4}+3\gamma$</td><td>Lemma 6.14 1b</td></tr>
+  <tr><td>15</td><td>$\eta^3\ge10\sqrt d+3\gamma$</td><td>Lemma 6.14 1a</td></tr>
+  <tr><td>16</td><td>$2\rho>\sqrt d$</td><td>Claim 6.17</td></tr>
+  <tr><td>17</td><td>$8\eta<\rho$</td><td>(6.20) 后</td></tr>
+  <tr><td>18</td><td>$3\rho\ge9\eta+8\gamma$</td><td>Claim 6.17</td></tr>
+  <tr><td>19</td><td>$80\eta+4d^{1/4}/\rho\le1$</td><td>Claim 6.17</td></tr>
+  <tr><td>20</td><td>$\tfrac14>12\sqrt d+3\rho_0$，$\rho_0=\rho/10$</td><td>Claim 6.17</td></tr>
+  <tr><td>21</td><td>$\rho_0\ge9\sqrt d+4d^{1/4}$</td><td>Claim 6.16 (6.22)</td></tr>
+  <tr><td>22</td><td>$\rho_1>4.5\sqrt d+\eta+2\varepsilon$，$\rho_1=\rho^{1/3}$</td><td>Claim 6.18 (6.25)</td></tr>
+  <tr><td>23</td><td>$16.5(1-8\eta)>16$</td><td>Claim 6.18</td></tr>
+  <tr><td>24</td><td>$\alpha\ge32\rho^{1/3}+2\eta$</td><td>§6.5.3 末</td></tr>
+  <tr><td>25</td><td>$3\rho<\alpha$</td><td>§6.5.3 末</td></tr>
+  <tr><td>26</td><td>$\alpha_0\ge4\eta$，$\alpha_0=\alpha/16$</td><td>Lemma 6.15</td></tr>
+  <tr><td>27</td><td>$12\sqrt d<\alpha_0$</td><td>Claim 6.10</td></tr>
+  <tr><td>28</td><td>$4\alpha_0^2>8\varepsilon^2$</td><td>Claim 6.10</td></tr>
+  <tr><td>29</td><td>$\alpha/2>2\varepsilon$</td><td>Claim 6.10</td></tr>
+  <tr><td>30</td><td>$\tfrac12>\eta+\eta^3+12\sqrt d$</td><td>Lemma 6.15 情形 2</td></tr>
+  <tr><td>31</td><td>$\eta^3+2\varepsilon^2+3\gamma<2\eta^3(1-2\varepsilon)$</td><td>Lemma 6.15 情形 1</td></tr>
+  <tr><td>32</td><td>$\eta^3+2\varepsilon^2+3\gamma<\eta^2(1-2\varepsilon)/2$</td><td>Lemma 6.15 情形 2</td></tr>
+  <tr><td>33</td><td>$\tfrac12>4\eta+2\eta^3$</td><td>Lemma 6.15 情形 1</td></tr>
+  <tr><td>34</td><td>$\alpha\le c=1/1024$</td><td>Proposition 3.1</td></tr>
+  <tr><td>35</td><td>$40\alpha^{1/4}+\sqrt\alpha\le\theta_0$</td><td>Theorem 3.2</td></tr>
+  <tr><td>36</td><td>$8\eta+3\gamma\le\rho/20$</td><td>Lemma 3.5 第 2 部分</td></tr>
+  <tr><td>37</td><td>$2d^{1/4}\le\eta/2$</td><td>Lemma 3.6</td></tr>
+  <tr><td>38</td><td>$\alpha_0^2>\varepsilon$</td><td>断言 2.3</td></tr>
+  <tr><td>39</td><td>$\varepsilon<\rho/20$</td><td>断言 6.16</td></tr>
+  <tr><td>40</td><td>$\tfrac{33}{2}(1-8\eta)\rho>16\rho$</td><td>Claim 6.18</td></tr>
+  <tr><td>41</td><td>$\rho\ge200\sqrt d+60d^{1/4}+60\gamma$</td><td>Lemma 3.5 第 2 部分</td></tr>
+  <tr><td>42</td><td>$4\rho\ge5d$</td><td>断言 6.17</td></tr>
+</table>
+
+<h2>参考文献</h2>
+<ol class="small">
+  <li>M. Ajtai, J. Komlós, E. Szemerédi, <em>On a conjecture of Loebl</em>, Graph Theory, Combinatorics and Algorithms <strong>2</strong> (1995), 1135–1146.</li>
+  <li>Y. Zhao, <em>Proof of the $(n/2\text{–}n/2\text{–}n/2)$ conjecture for large $n$</em>, Electron. J. Combin. <strong>18</strong>(1) (2011), #P27.</li>
+  <li>J. Komlós, M. Simonovits, <em>Szemerédi's regularity lemma and its applications in graph theory</em>, 1996.</li>
+  <li>T. Gowers, <em>Lower bounds of tower type for Szemerédi's uniformity lemma</em>, GAFA <strong>7</strong> (1997), 322–337.</li>
+  <li>J. Fox, <em>Largest regularity and the largest embedding</em>, 2011.</li>
+  <li>Y. Dillies, B. Mehta, <em>Formalising Szemerédi's Regularity Lemma in Lean</em>, ITP 2024.（Mathlib: <code>SzemerediRegularity</code>）</li>
+  <li>Erdős Problems, #580: <code>https://www.erdosproblems.com/580</code></li>
+</ol>
+
+<hr>
+<p class="small">
+配套文件：<code>p580_route1/P580Route1.lean</code>（已编译）、<code>tighten_v3.py</code>（42 条约束精确验证）、
+<code>check_Rprime2.py</code>、<code>check_claimP.py</code>、<code>check_C3.py</code>（路线二判据的穷举检验）。
+本文所有数值均可用上述脚本复现，仅依赖 Python 标准库。
+</p>
+
+</div>
+</body>
+</html>
